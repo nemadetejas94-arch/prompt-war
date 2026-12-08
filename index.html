@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SnapFix — Snap, Drop, Resolved</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#10232A;--card:#161616;--st:#3D4D55;--tx:#D3C3B9;--mu:#A79E9C;--cu:#B58863;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;line-height:1.45}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.78rem}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:1150px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:20;background:rgba(16,35,42,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--st)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:-.02em}.logo b{color:var(--cu)}
+.pulse{display:flex;align-items:center;gap:8px;color:var(--mu)}.pulse i{width:9px;height:9px;border-radius:50%;background:var(--cu);animation:pl 1.6s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(181,136,99,.6)}100%{box-shadow:0 0 0 10px rgba(181,136,99,0)}}
+.seg{display:flex;background:var(--card);border:1px solid var(--st);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-weight:600;font-size:.82rem;color:var(--mu);transition:.2s}
+.seg button.on{background:var(--cu);color:var(--card);font-weight:800}
+h1{font-size:clamp(1.5rem,4vw,2.3rem);margin:28px 0 4px;letter-spacing:-.02em}h1 b{color:var(--cu)}
+.lead{color:var(--mu);margin:0 0 16px}
+#slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.slot{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--st);border-radius:14px;padding:12px;transition:.2s}
+.slot:hover{border-color:var(--cu);transform:translateY(-2px)}.slot.on{border-color:var(--cu);background:var(--st)}
+.slot .si{font-size:1.5rem}.slot span:nth-child(2){flex:1;display:flex;flex-direction:column}.slot small{color:var(--mu);font-size:.72rem}
+.slot em{font-style:normal;background:var(--cu);color:var(--card);border-radius:999px;padding:1px 9px;font-weight:800}
+.card{background:rgba(22,22,22,.9);border:1px solid var(--st);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+.snap{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;padding:16px;margin:18px 0}
+@media(max-width:760px){.snap{grid-template-columns:1fr}}
+.drop{position:relative;min-height:220px;border:2px dashed var(--st);border-radius:12px;display:grid;place-items:center;text-align:center;cursor:pointer;overflow:hidden;transition:.2s;background:var(--bg)}
+.drop:hover,.drop.over{border-color:var(--cu)}.drop small{display:block;color:var(--mu)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan{position:absolute;inset:0;background:rgba(16,35,42,.55);display:grid;place-items:end center;padding:10px;font-weight:800;color:var(--cu)}
+.scan::before{content:"";position:absolute;left:0;right:0;height:3px;background:var(--cu);box-shadow:0 0 14px var(--cu);animation:sc 1s linear}
+@keyframes sc{from{top:0}to{top:100%}}
+.fields{display:flex;flex-direction:column;gap:10px}
+input,textarea{width:100%;background:var(--st);border:1px solid transparent;border-radius:10px;padding:10px 12px;outline:0}
+input::placeholder,textarea::placeholder{color:var(--mu)}input:focus,textarea:focus{border-color:var(--cu)}
+.row{display:flex;gap:8px}.row>input{flex:1}
+.btn{background:var(--cu);color:var(--card);border:0;border-radius:10px;padding:11px 18px;font-weight:800;transition:.2s}.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.ghost{background:var(--st);color:var(--tx);border:0;border-radius:10px;padding:10px 14px;font-weight:600;transition:.2s}.ghost:hover{filter:brightness(1.2)}
+.ai{border:1px solid var(--cu);border-radius:12px;padding:10px;background:var(--bg);animation:fd .3s}
+.ai h4{margin:0 0 4px;font-size:.72rem;letter-spacing:.1em;color:var(--cu)}.ai p{margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip{background:var(--st);border:1px solid transparent;border-radius:999px;padding:4px 11px;font-size:.78rem;font-weight:600;transition:.15s}.chip.on{background:var(--cu);color:var(--card)}
+.pin{background:none;border:1px dashed var(--mu);border-radius:999px;color:var(--mu);padding:3px 10px;font-size:.76rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.bar .chip{border-color:var(--st);background:var(--card)}.bar .chip.on{background:var(--cu)}
+#feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.t{overflow:hidden;display:flex;flex-direction:column;animation:fd .35s;transition:transform .2s,border-color .2s}.t:hover{transform:translateY(-3px);border-color:var(--cu)}
+.t.flash{animation:fl 1s}@keyframes fl{0%{transform:scale(.97);border-color:var(--cu);box-shadow:0 0 0 0 rgba(181,136,99,.7)}100%{transform:none;box-shadow:0 0 0 18px rgba(181,136,99,0)}}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.th{position:relative;aspect-ratio:16/10;background:var(--bg)}.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .b{position:absolute;top:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:rgba(22,22,22,.85);border:1px solid var(--st);border-radius:999px;padding:2px 9px;font-size:.7rem;font-weight:600}
+.tag.hi{background:var(--cu);color:var(--card);border-color:var(--cu)}.tag.md{border-color:var(--cu);color:var(--cu)}
+.tb{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tl{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{border-radius:999px;padding:2px 10px;font-size:.68rem;font-weight:800;letter-spacing:.05em;border:1px solid var(--cu);color:var(--cu)}
+.pill.prog{background:var(--cu);color:var(--card)}.pill.done{background:var(--st);border-color:var(--st);color:var(--tx)}
+.meta{color:var(--mu);font-size:.78rem}.note{margin:0}
+.res{background:var(--bg);border:1px solid var(--st);border-radius:10px;padding:10px;font-size:.85rem;margin-top:auto}
+.res b{color:var(--cu);font-size:.72rem;letter-spacing:.08em}.res img{width:72px;border-radius:8px;margin-top:6px;border:1px solid var(--st)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1;padding:8px;font-size:.82rem}
+textarea{min-height:64px;resize:vertical}
+footer{margin:36px 0 28px;display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:.8rem;border-top:1px solid var(--st);padding-top:16px}
+footer button{background:none;border:1px solid var(--st);color:var(--mu);border-radius:8px;padding:6px 12px}footer button:hover{color:var(--cu);border-color:var(--cu)}
+#toasts{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--cu);color:var(--card);font-weight:800;border-radius:10px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:fd .25s}
+.empty{grid-column:1/-1;text-align:center;color:var(--mu);padding:36px}
+</style></head>
+<body>
+<header><div class="wrap">
+  <div class="logo">Snap<b>Fix</b></div>
+  <div class="pulse mono" id="pulse"></div>
+  <div class="seg" id="seg"></div>
+</div></header>
+<main class="wrap">
+  <h1>Snap → Drop → <b>Resolved</b></h1>
+  <p class="lead">Report any fault in seconds. Pick your ecosystem, snap a photo, add one line.</p>
+  <div id="slots"></div>
+  <section class="card snap">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Snap issue photo">
+      <input type="file" id="file" accept="image/*" capture="environment" hidden>
+      <div id="dropTxt"><div style="font-size:2rem">📷</div><b>Click or Snap Issue Photo</b><small>or drag &amp; drop an image here</small></div>
+      <img id="prev" alt="Issue preview" hidden>
+      <div class="scan" id="scan" hidden>AI scanning…</div>
+    </div>
+    <div class="fields">
+      <div class="ai" id="ai" hidden>
+        <h4>✦ AI AUTO-TAG (tap to override)</h4>
+        <p>Detected: <b id="aiTxt"></b></p>
+        <div class="chips" id="cats"></div><div class="chips" id="sevs"></div>
+        <button class="pin" id="pin" type="button"></button>
+      </div>
+      <input id="loc" placeholder="Location code — e.g. Block B - Room 204" maxlength="60">
+      <div class="row"><input id="note" placeholder="One-line note — what is wrong?" maxlength="120"><button class="ghost" id="mic" type="button" title="Voice to text">🎤</button></div>
+      <div class="row"><button class="ghost" id="sample" type="button">Use sample photo</button><button class="btn" id="send" type="button" style="flex:1">Dispatch Snap</button></div>
+    </div>
+  </section>
+  <div class="bar" id="bar"></div>
+  <section id="feed"></section>
+  <footer><span>SnapFix · saved on this device</span><button id="reset" type="button">Reset Demo Data</button></footer>
+</main>
+<input type="file" id="after" accept="image/*" hidden>
+<div id="toasts"></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),KEY='snapfix.v1',now=()=>Date.now();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SLOTS={
+hostel:{ic:'🎓',n:'Campus — Hostels & Dorms',sh:'Hostels & Dorms',sub:'Plumbing, Wi-Fi, Electrical, Furniture',kind:'pipe',pin:'Block B - Room 204',cats:['Water Leak','Wi-Fi Fault','Electrical','Furniture Damage']},
+class:{ic:'🏫',n:'Campus — Classrooms & Labs',sh:'Classrooms & Labs',sub:'Projectors, AC, Lab rigs, Smartboards',kind:'projector',pin:'Lab 3 - Bench 7',cats:['Projector Fault','AC Unit','Lab Rig','Smartboard']},
+floor:{ic:'🏭',n:'Industry — Shop Floor & Machinery',sh:'Shop Floor',sub:'Valves, Conveyors, Hydraulics, Safety',kind:'valve',pin:'Line 3 - Valve A2',cats:['Hydraulic Leak','Valve Fault','Conveyor Jam','Safety Hazard']},
+iot:{ic:'⚡',n:'Industry — Sensors & IoT Grid',sh:'Sensors & IoT',sub:'Alignment, Calibration drift, Panels',kind:'sensor',pin:'Line 2 - Sensor S-17',cats:['Sensor Misaligned','Calibration Drift','Panel Warning','Comms Loss']}};
+const KW=[[/leak|water|drip|pipe|tap|flood/i,'Water Leak','High'],[/hydraul|oil/i,'Hydraulic Leak','High'],[/wi-?fi|router|internet|network/i,'Wi-Fi Fault','Medium'],[/projector|hdmi|display|flicker/i,'Projector Fault','High'],[/\bac\b|aircon|cooling/i,'AC Unit','Medium'],[/valve/i,'Valve Fault','Medium'],[/conveyor|belt|jam/i,'Conveyor Jam','Medium'],[/smoke|spark|hazard|guard|unsafe|fire/i,'Safety Hazard','High'],[/align|sensor/i,'Sensor Misaligned','Medium'],[/calib|drift/i,'Calibration Drift','Low'],[/panel|warning|alarm/i,'Panel Warning','Medium'],[/light|socket|power|electric/i,'Electrical','Medium']];
+const G={
+pipe:'<rect x="20" y="34" width="120" height="16" rx="3" fill="#3D4D55"/><rect x="98" y="50" width="16" height="14" fill="#3D4D55"/><path d="M106 70c-7 10-7 17 0 22 7-5 7-12 0-22z" fill="#B58863"/>',
+projector:'<rect x="36" y="34" width="76" height="28" rx="6" fill="#3D4D55"/><circle cx="96" cy="48" r="9" fill="#B58863"/><path d="M105 40l45-18v52l-45-18z" fill="#B58863" opacity=".3"/>',
+valve:'<rect x="20" y="52" width="120" height="14" fill="#3D4D55"/><circle cx="80" cy="59" r="20" fill="none" stroke="#B58863" stroke-width="5"/><rect x="74" y="20" width="12" height="20" fill="#3D4D55"/><rect x="62" y="16" width="36" height="7" rx="3" fill="#B58863"/>',
+sensor:'<rect x="40" y="36" width="44" height="28" rx="5" fill="#3D4D55"/><circle cx="62" cy="50" r="7" fill="#B58863"/><path d="M90 50l46-20M90 50h46M90 50l46 20" stroke="#B58863" stroke-width="2" stroke-dasharray="4 4"/>',
+wifi:'<path d="M40 52a56 56 0 0 1 80 0M52 64a38 38 0 0 1 56 0M65 76a20 20 0 0 1 30 0" fill="none" stroke="#B58863" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="88" r="5" fill="#B58863"/>',
+bolt:'<path d="M92 10L54 56h24l-10 36 42-52H86z" fill="#B58863"/><rect x="30" y="70" width="30" height="14" rx="3" fill="#3D4D55"/>',
+ok:'<circle cx="80" cy="50" r="28" fill="none" stroke="#B58863" stroke-width="6"/><path d="M66 50l10 10 20-22" fill="none" stroke="#B58863" stroke-width="6"/>'};
+const illus=k=>'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="#161616"/><path d="M0 25h160M0 50h160M0 75h160M40 0v100M80 0v100M120 0v100" stroke="#3D4D55" stroke-opacity=".35"/>'+(G[k]||G.bolt)+'</svg>');
+
+function seed(){const m=x=>now()-x*6e4;return{next:109,slot:'hostel',view:'student',flt:'all',reports:[
+{id:'SF-101',slot:'hostel',img:illus('pipe'),cat:'Water Leak',sev:'High',loc:'Block B - Room 204',note:'Water dripping under the washbasin, floor is wet',ts:m(12),st:'open'},
+{id:'SF-102',slot:'hostel',img:illus('wifi'),cat:'Wi-Fi Fault',sev:'Medium',loc:'Block C - Wing 2',note:'Router blinking red, no internet on the floor',ts:m(95),st:'prog'},
+{id:'SF-103',slot:'class',img:illus('projector'),cat:'Projector Fault',sev:'High',loc:'Lab 3 - Bench 7',note:'Projector flickers and shuts off after 10 minutes',ts:m(34),st:'open'},
+{id:'SF-104',slot:'class',img:illus('projector'),cat:'Projector Fault',sev:'Medium',loc:'Room 302',note:'No HDMI signal from the podium PC',ts:m(300),st:'done',fix:'Replaced HDMI splitter & recalibrated lens',after:illus('ok'),rat:m(250)},
+{id:'SF-105',slot:'floor',img:illus('valve'),cat:'Hydraulic Leak',sev:'High',loc:'Line 3 - Valve A2',note:'Oil seeping from the valve seal near the press',ts:m(8),st:'open'},
+{id:'SF-106',slot:'floor',img:illus('bolt'),cat:'Safety Hazard',sev:'Medium',loc:'Press Bay - Guard Rail',note:'Guard rail bolt is loose and rattling',ts:m(140),st:'prog'},
+{id:'SF-107',slot:'iot',img:illus('sensor'),cat:'Sensor Misaligned',sev:'Medium',loc:'Line 2 - Sensor S-17',note:'Optical sensor misaligned, missing counts',ts:m(55),st:'open'},
+{id:'SF-108',slot:'iot',img:illus('bolt'),cat:'Calibration Drift',sev:'Low',loc:'Panel P4 - Cabinet',note:'Temperature reading drifting by 3 degrees',ts:m(400),st:'done',fix:'Re-zeroed the probe and logged a calibration check',after:illus('ok'),rat:m(350)}]}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.reports)&&SLOTS[v.slot])return v}catch(e){}return seed()}
+let S=load(),D={img:null,cat:'',sev:''},drawer=null,dtext='',dafter=null,flash=null,warned=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;toast('Storage full — changes kept for this session only')}}}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),3200)}
+const ago=t=>{const m=Math.max(1,Math.round((now()-t)/6e4));return m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
+const dur=ms=>{const m=Math.max(1,Math.round(ms/6e4));return m<60?m+'m':Math.floor(m/60)+'h '+(m%60)+'m'};
+
+function renderTop(){
+ const act=S.reports.filter(r=>r.st!=='done').length,dn=S.reports.filter(r=>r.st==='done'),fast=dn.filter(r=>r.rat-r.ts<144e5).length;
+ $('#pulse').innerHTML='<i></i>'+act+' Active | '+(dn.length?Math.round(fast/dn.length*100)+'%':'—')+' Resolved &lt; 4h';
+ $('#seg').innerHTML=[['student','Student / Worker View'],['head','Department Head View']].map(([k,l])=>`<button data-view="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('')}
+function renderSlots(){$('#slots').innerHTML=Object.entries(SLOTS).map(([k,s])=>{const n=S.reports.filter(r=>r.slot===k&&r.st!=='done').length;
+ return`<button class="slot ${S.slot===k?'on':''}" data-slot="${k}"><span class="si">${s.ic}</span><span><b>${s.n}</b><small>${s.sub}</small></span><em class="mono">${n}</em></button>`}).join('')}
+function card(r){const head=S.view==='head',sv=r.sev==='High'?'hi':r.sev==='Medium'?'md':'',s=SLOTS[r.slot];
+ const pill={open:['OPEN',''],prog:['IN PROGRESS','prog'],done:['RESOLVED','done']}[r.st];
+ let res='';
+ if(r.st==='done')res=`<div class="res"><b>✔ RESOLUTION</b><div>${esc(r.fix||'')}</div>${r.after?`<img src="${r.after}" alt="After fix"><div class="meta">After-fix photo · closed in ${dur(r.rat-r.ts)}</div>`:`<div class="meta">Closed in ${dur(r.rat-r.ts)}</div>`}</div>`;
+ else if(!head)res='<div class="res meta">Awaiting Department Head response…</div>';
+ else if(drawer===r.id)res=`<div class="res"><b>POST FIX</b><textarea class="fixtxt" placeholder="What was done? e.g. Replaced HDMI splitter &amp; recalibrated lens">${esc(dtext)}</textarea>${dafter?`<img src="${dafter}" alt="After fix preview">`:''}<div class="acts" style="margin-top:8px"><button class="ghost" data-act="attach">📎 ${dafter?'Change':'Attach'} After Fix photo</button><button class="btn" data-act="confirm" data-id="${r.id}">Mark Resolved</button><button class="ghost" data-act="cancel">Cancel</button></div></div>`;
+ else res=`<div class="acts">${r.st==='open'?`<button class="ghost" data-act="start" data-id="${r.id}">▶ Start Work</button>`:''}<button class="btn" data-act="fix" data-id="${r.id}">Resolve / Post Fix</button></div>`;
+ return`<article class="card t ${flash===r.id?'flash':''}"><div class="th"><img src="${r.img}" alt="${esc(r.cat)}"><div class="b"><span class="tag">${s.ic} ${s.sh}</span><span class="tag ${sv}">${r.sev}</span></div></div>
+ <div class="tb"><div class="tl"><span class="mono" style="color:var(--cu)">#${r.id}</span><span class="pill ${pill[1]}">${pill[0]}</span></div>
+ <b>${esc(r.cat)}</b><p class="note">${esc(r.note||'No note')}</p><div class="meta mono">📍 ${esc(r.loc)} · ${ago(r.ts)}</div>${res}</div></article>`}
+function renderFeed(){const all=S.reports.filter(r=>r.slot===S.slot),c=k=>all.filter(r=>r.st===k).length;
+ const F=[['all','All',all.length],['open','Open',c('open')],['prog','In Progress',c('prog')],['done','Resolved',c('done')]];
+ $('#bar').innerHTML=F.map(([k,l,n])=>`<button class="chip ${S.flt===k?'on':''}" data-flt="${k}">${l} (${n})</button>`).join('');
+ const L=all.filter(r=>S.flt==='all'||r.st===S.flt).sort((a,b)=>(a.st==='done')-(b.st==='done')||b.ts-a.ts);
+ $('#feed').innerHTML=L.length?L.map(card).join(''):'<div class="empty">Nothing here yet. Snap the first issue above.</div>';flash=null}
+function renderAll(){renderTop();renderSlots();renderFeed();if(D.img)drawAI()}
+
+function drawAI(){const s=SLOTS[S.slot];if(!s.cats.includes(D.cat))runAI();
+ $('#ai').hidden=false;$('#aiTxt').textContent=D.cat+' — '+D.sev+' Priority';
+ $('#cats').innerHTML=s.cats.map(c=>`<button type="button" class="chip ${D.cat===c?'on':''}" data-cat="${c}">${c}</button>`).join('');
+ $('#sevs').innerHTML=['Low','Medium','High'].map(v=>`<button type="button" class="chip ${D.sev===v?'on':''}" data-sev="${v}">${v}</button>`).join('');
+ $('#pin').textContent='📍 Suggested pin: '+s.pin+' (tap to use)'}
+function runAI(){const s=SLOTS[S.slot],txt=$('#note').value+' '+$('#loc').value,h=KW.find(k=>s.cats.includes(k[1])&&k[0].test(txt));
+ if(h){D.cat=h[1];D.sev=h[2]}else{D.cat=s.cats[Math.floor(Math.random()*s.cats.length)];D.sev=Math.random()>.5?'High':'Medium'}}
+function setImg(url){D.img=url;$('#prev').src=url;$('#prev').hidden=false;$('#dropTxt').hidden=true;$('#scan').hidden=false;$('#ai').hidden=true;
+ setTimeout(()=>{$('#scan').hidden=true;runAI();drawAI()},1000)}
+function clearSnap(){D={img:null,cat:'',sev:''};$('#prev').hidden=true;$('#prev').removeAttribute('src');$('#dropTxt').hidden=false;$('#ai').hidden=true;$('#scan').hidden=true;$('#loc').value='';$('#note').value='';$('#file').value=''}
+function readImg(file){return new Promise((ok,no)=>{if(!file||!/^image\//.test(file.type))return no();const fr=new FileReader();
+ fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');
+ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.src=fr.result};fr.readAsDataURL(file)})}
+const pick=f=>readImg(f).then(setImg).catch(()=>toast('Please choose an image file'));
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-slot],[data-view],[data-flt],[data-cat],[data-sev],[data-act],#drop,#pin,#sample,#send,#mic,#reset');if(!t)return;
+ const d=t.dataset;
+ if(d.slot){S.slot=d.slot;drawer=null;save();return renderAll()}
+ if(d.view){S.view=d.view;drawer=null;save();return renderAll()}
+ if(d.flt){S.flt=d.flt;save();return renderFeed()}
+ if(d.cat){D.cat=d.cat;return drawAI()}
+ if(d.sev){D.sev=d.sev;return drawAI()}
+ if(t.id==='drop'){if(e.target.id!=='file')$('#file').click();return}
+ if(t.id==='pin'){$('#loc').value=SLOTS[S.slot].pin;return}
+ if(t.id==='sample'){return setImg(illus(SLOTS[S.slot].kind))}
+ if(t.id==='reset'){S=seed();clearSnap();drawer=null;save();renderAll();return toast('Demo data reset')}
+ if(t.id==='mic'){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('Voice input is not supported in this browser');
+  const r=new SR();r.lang='en-US';r.onresult=ev=>{$('#note').value=ev.results[0][0].transcript};r.onerror=()=>toast('Could not hear you, try again');toast('Listening…');r.start();return}
+ if(t.id==='send'){const loc=$('#loc').value.trim(),note=$('#note').value.trim();
+  if(!D.img)return toast('Add a photo first (or use the sample photo)');
+  if(!loc&&!note)return toast('Add a location code or a one-line note');
+  const id='SF-'+S.next++;S.reports.push({id,slot:S.slot,img:D.img,cat:D.cat||SLOTS[S.slot].cats[0],sev:D.sev||'Medium',loc:loc||'Unspecified',note,ts:now(),st:'open'});
+  S.flt='all';flash=id;save();clearSnap();renderAll();return toast('Snap dispatched as #'+id)}
+ const r=S.reports.find(x=>x.id===d.id);
+ if(d.act==='start'&&r){r.st='prog';save();renderAll()}
+ if(d.act==='fix'&&r){drawer=r.id;dtext='';dafter=null;renderFeed()}
+ if(d.act==='cancel'){drawer=null;renderFeed()}
+ if(d.act==='attach')$('#after').click();
+ if(d.act==='confirm'&&r){if(!dtext.trim())return toast('Write the fix that was done');
+  r.st='done';r.fix=dtext.trim();r.after=dafter;r.rat=now();flash=r.id;drawer=null;save();renderAll();toast('#'+r.id+' marked Resolved')}});
+document.addEventListener('input',e=>{if(e.target.classList.contains('fixtxt'))dtext=e.target.value});
+$('#file').addEventListener('change',e=>pick(e.target.files[0]));
+$('#after').addEventListener('change',e=>{readImg(e.target.files[0]).then(u=>{dafter=u;renderFeed()}).catch(()=>toast('Please choose an image file'));e.target.value=''});
+const dz=$('#drop');['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>pick(e.dataTransfer.files[0]));
+dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
+setInterval(()=>{if(!drawer){renderTop();renderFeed()}},6e4);
+renderAll();
+})();
+</script></body></html>
